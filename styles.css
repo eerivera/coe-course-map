@@ -1,0 +1,99 @@
+/* VOICE work: a planning tool for a church team, calm and exact
+   IDEA a course-catalogue prerequisite map, with categories coloured like stained-glass panes
+   PICTURE the map itself: columns by how far along a path a course sits, arrows for prerequisites
+   COLOUR white or near-black ground, ink, five jewel tones for categories, gold for "leads to"
+   TYPE Figtree throughout, weights for hierarchy
+   LAYOUT top bar of lenses and filters, map filling the screen, detail panel at the right (bottom sheet on phones), legend at the foot */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1218);--surf:light-dark(#f4f5f7,#171b23);--card:light-dark(#ffffff,#141820);
+--ink:light-dark(#16181d,#eaedf3);--mut:light-dark(#596070,#9aa3b3);--line:light-dark(#d9dce3,#2a303d);
+--edge:light-dark(#b9bfca,#3a4252);--gold:light-dark(#b57a00,#e6b04a);--rev:light-dark(#b0179f,#ec72e0);
+/* Category and status colours are set in data.js */
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px max(16px,2vw);border-bottom:1px solid var(--line);background:var(--bg)}
+h1{font-size:22px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{font-size:13px;color:var(--mut);margin-top:3px}
+.grow{flex:1}
+.ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctl>span{font-size:13px;color:var(--mut);font-weight:600}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mut);min-height:34px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.pill:focus-visible,.about:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=search]{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;font-size:16px;width:190px;min-height:34px}
+.about{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;padding:8px max(16px,2vw);border-bottom:1px solid var(--line);background:var(--surf)}
+.pill{border:1.5px solid transparent;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;cursor:pointer;background:color-mix(in srgb,var(--pc) 13%,transparent);color:var(--pc);min-height:32px}
+.pill.on{border-color:var(--pc)}
+.main{flex:1;display:flex;min-height:0;position:relative}
+.map{flex:1;overflow:auto;cursor:grab;user-select:none;-webkit-user-select:none}
+.map.drag{cursor:grabbing}
+.map svg{display:block}
+.map text{font-family:Figtree,system-ui,sans-serif}
+.panel{width:0;overflow:hidden;border-left:1px solid var(--line);background:var(--surf);transition:width .2s ease;flex-shrink:0}
+.panel.open{width:330px}
+.pin{width:330px;height:100%;overflow-y:auto;padding:16px 18px 28px}
+.x{float:right;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--mut);padding:4px 6px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:800;margin:0 4px 6px 0}
+.pname{font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:4px 0 6px}
+.ph{font-size:13px;font-weight:800;margin:16px 0 6px}
+.pin p{margin:0 0 8px;font-size:14.5px}
+.note{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:8px 10px;font-size:14px}
+.pin ul{margin:0;padding-left:18px;font-size:14px}
+.pin li{margin-bottom:4px}
+.lnk{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px;border:0;background:none;width:100%;text-align:left}
+.lnk:hover{background:var(--bg)}
+.dot{width:9px;height:9px;border-radius:2px;flex:none}
+.tag{display:block;font-size:12.5px;color:var(--mut)}
+.lt{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(16px,2vw);border-top:1px solid var(--line);background:var(--surf);font-size:13px;color:var(--mut)}
+.li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:26px;height:0;border-top:2px solid var(--mut)}
+.sq{width:13px;height:13px;border-radius:3px}
+.draft{color:var(--ink);font-weight:700}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:5px 9px;font-size:13px;display:none;max-width:260px}
+@media(max-width:700px){
+.panel{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:0;border-left:0;border-top:1px solid var(--line);transition:max-height .2s ease;box-shadow:0 -6px 18px rgba(0,0,0,.15)}
+.panel.open{width:auto;max-height:62%}
+.pin{width:auto;max-height:62vh}
+input[type=search]{width:100%}
+.top .ctl:last-child{width:100%}
+h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.err{background:#c0262d;color:#fff;padding:8px max(16px,2vw);font-size:14px}
+.err code{background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px}
+.stats{display:grid;grid-template-columns:auto minmax(120px,1fr);gap:6px 18px;align-items:center;padding:10px max(16px,2vw);border-bottom:1px solid var(--line)}
+.stats .hl{font-size:17px;line-height:1.3}
+.stats .hl strong{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.stats .hl span{color:var(--mut);font-size:14px}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--surf)}
+.bar span{display:block;height:100%}
+.bar span+span{border-left:2px solid var(--bg)}
+.keys{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}
+.keys b{color:var(--ink)}
+.pill .n{opacity:.7;font-weight:600}
+.tgl{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px;color:var(--mut)}
+.tgl.on{border-color:var(--rev);color:var(--rev);background:color-mix(in srgb,var(--rev) 10%,transparent)}
+.tgl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rev{border:1px solid color-mix(in srgb,var(--rev) 45%,transparent);background:color-mix(in srgb,var(--rev) 7%,var(--bg));border-radius:6px;padding:2px 12px 10px;margin:10px 0}
+.rev .ph{color:var(--rev);margin-top:8px}
+.revt{color:var(--rev)}
+.from{color:var(--mut);font-size:13.5px}
+@media(max-width:700px){
+.stats{grid-template-columns:1fr}
+/* Phones: let the page scroll and give the map a tall fixed window instead of the leftover sliver */
+html,body{height:auto}
+body{overflow:auto}
+.main{flex:none;height:78vh}
+.cats{flex-wrap:nowrap;overflow-x:auto}
+.pill{flex:none}
+.stats .keys{font-size:12.5px}
+}
+.psub{font-size:15.5px;font-weight:600;color:var(--mut);line-height:1.3;margin:-2px 0 6px}
+.pform{font-size:13.5px;color:var(--mut);margin:0 0 8px}

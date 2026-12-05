@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Potential Course Map - Draft</title>
+<!-- Font loads when online; offline it falls back to the system font. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="top">
+  <div><h1>Potential Course Map - Draft</h1><div class="sub">A brainstorm of possible courses and how they build on each other. Click a course to trace its path.</div></div>
+  <div class="grow"></div>
+  <div class="ctl"><span>Colour by</span><div class="seg" id="colorBy"><button data-v="cat" class="on">Category</button><button data-v="status">Status</button></div></div>
+  <div class="ctl"><button class="tgl on" id="reviewBtn" aria-pressed="true" title="Show who proposed each course and which suggestions still need a decision">Review mode</button></div>
+  <div class="ctl"><input type="search" id="q" placeholder="Search courses" aria-label="Search courses"><button class="about" id="aboutBtn">About</button></div>
+</div>
+<div class="cats" id="cats"></div>
+<div class="stats" id="stats"></div>
+<div class="main">
+  <div class="map" id="map"><svg id="svg"></svg></div>
+  <aside class="panel" id="panel"><div class="pin" id="pin"></div></aside>
+</div>
+<div class="legend" id="legend"></div>
+<div class="tip" id="tip"></div>
+
+<!-- Text for the "About" panel. Edit freely; it's plain HTML. -->
+<template id="about">
+  <div class="pname">About this map</div>
+  <p>A brainstorm of courses the church could offer, and how they could build on one another. Nothing here is decided.</p>
+  <p>Prerequisites, not programs, set the order: a course can require or recommend others before it. That way a deeper course can expect a level of training without anyone enrolling in a track.</p>
+  <div class="ph">How to read it</div>
+  <ul>
+    <li>Courses further to the right have longer chains of prerequisites behind them.</li>
+    <li>Solid arrows mean required. Dashed arrows mean recommended. Dotted arrows mean any one of the courses they come from is enough.</li>
+    <li>Click a course to light up everything before it and, in gold, what it leads to.</li>
+    <li>Colour by status to see what exists today and what is still an idea, or by category to see the balance of subjects.</li>
+    <li>Alpha sits on its own at the far left: an open door, not a step in any chain.</li>
+    <li>Courses below the line at the bottom are offered only occasionally.</li>
+    <li>An asterisk (*) marks a working title.</li>
+  </ul>
+  <!--review--><div class="ph">Review mode</div>
+  <p>Shows who proposed each course and which suggestions still need a decision. Turn it off for a clean view.</p><!--/review-->
+</template>
+
+<script src="data.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
